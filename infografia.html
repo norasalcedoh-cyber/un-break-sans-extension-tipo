@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>UN-BREAK · Mi uso</title>
+  <link rel="stylesheet" href="infografia.css">
+</head>
+<body>
+  <!-- Consulta voluntaria. Es la tarjeta que abre el panel flotante y la página del popup. -->
+  <header>
+    <span class="sobretitulo">En directo — tu uso</span>
+    <button type="button" class="aspa" id="cerrar" aria-label="Cerrar">✕</button>
+  </header>
+
+  <main>
+    <h1>Tu pausa<br><span id="pausa">0:00</span>.</h1>
+    <p><b>Si sales ahora, esto es lo que tendrías que descansar.</b></p>
+    <p id="motivo"></p>
+    <p id="fuera"></p>
+
+    <section>
+      <h2>Tus cuatro ejes</h2>
+      <p class="nota" id="nota-ejes"></p>
+      <ol id="ejes"></ol>
+    </section>
+    <section>
+      <h2>De qué depende la pausa</h2>
+      <p class="nota">Cuanto más gastada la letra y más tiempo navegando así, más larga es la pausa.</p>
+      <div id="grafico"></div>
+      <p class="nota" id="nota-minima"></p>
+    </section>
+    <section>
+      <h2>Cómo te recuperas</h2>
+      <p class="nota">Cada barra negra es el momento de la pausa en el que ese eje vuelve a la normalidad.</p>
+      <div id="gantt"></div>
+    </section>
+    <section><h2>Tu uso hoy</h2><div id="hoy"></div></section>
+    <section><h2>Historial de pausas</h2><div id="historial"></div></section>
+
+    <button type="button" class="pildora" id="borrar">Borrar mis datos</button>
+    <p class="nota" id="pie"></p>
+  </main>
+  <script src="ajustes.js"></script>
+  <script src="recuperacion.js"></script>
+  <script src="infografia.js"></script>
+</body>
+</html>

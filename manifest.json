@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "UN-BREAK (solo tipografía)",
+  "version": "1.10",
+  "description": "Tu tipografía en Instagram, TikTok, X, YouTube y Facebook, reaccionando a tiempo de uso, clics, scroll y permanencia.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://www.tiktok.com/*",
+        "https://www.youtube.com/*",
+        "https://www.facebook.com/*",
+        "https://x.com/*"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "js": [
+        "ajustes.js",
+        "recuperacion.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/unbreak.ttf",
+        "fonts/jakarta.ttf",
+        "fonts/jakarta-regular.ttf",
+        "infografia.html"
+      ],
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://www.tiktok.com/*",
+        "https://www.youtube.com/*",
+        "https://www.facebook.com/*",
+        "https://x.com/*"
+      ]
+    }
+  ],
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "fondo.js"
+  },
+  "action": {
+    "default_title": "UN-BREAK",
+    "default_popup": "popup.html"
+  }
+}

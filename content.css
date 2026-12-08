@@ -1,0 +1,69 @@
+/* Texto de la página. Se excluyen los iconos vectoriales (SVG) y las fuentes de iconos.
+   Emojis y otros alfabetos caen en las fuentes del sistema, que no tienen estos ejes. */
+body,
+body *:not(svg):not(svg *):not([class*="material-icons"]):not([class*="material-symbols"]):not([class*="iconfont"]):not([class^="icon-"]):not([class*=" icon-"]):not(.fa):not(.fas):not(.fab) {
+  font-family: "UNBREAK-solo", system-ui, "Segoe UI", "Segoe UI Emoji", sans-serif !important;
+  font-variation-settings: "SCRL" var(--ub-scrl, 0), "FRAG" var(--ub-frag, 0),
+    "KERN" var(--ub-kern, 0), "ELIM" var(--ub-elim, 0) !important;
+  font-synthesis: none !important;
+}
+/* Panel de diagnóstico (fuera de <body>). Paleta: #1C1C1C #D2D2D2 #ACACAC #888888 #D4F52E #B9D71D.
+   Todo en Plus Jakarta Sans, nunca en UN-BREAK, para que siempre se lea. */
+#ub-panel {
+  position: fixed; left: 16px; bottom: 16px; z-index: 2147483646; width: 236px; box-sizing: border-box;
+  background: #D2D2D2; color: #1C1C1C; border: 1px solid #1C1C1C; border-radius: 24px; padding: 16px 18px 18px;
+  box-shadow: 0 18px 48px rgba(28, 28, 28, .28); text-align: left; pointer-events: none;
+  font: 400 11px/1.4 "UB-Jakarta", system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+#ub-panel .ub-sobretitulo {
+  display: inline-block; margin-bottom: 10px; padding-bottom: 3px; border-bottom: 3px solid #D4F52E;
+  font: 11px/1 "UB-Jakarta", system-ui, sans-serif; font-weight: 800; text-transform: uppercase;
+}
+#ub-panel .ub-fila { display: grid; grid-template-columns: 1fr auto; border-top: 1px solid #1C1C1C; padding: 6px 0 7px; }
+#ub-panel b { font-weight: 800; }
+#ub-panel .ub-valor { text-align: right; }
+#ub-panel .ub-pista { grid-column: 1 / 3; height: 4px; margin: 3px 0; border-radius: 4px; background: #888888; overflow: hidden; }
+#ub-panel .ub-pista i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #D4F52E, #B9D71D); }
+#ub-panel .ub-dato { grid-column: 1 / 3; }
+#ub-panel .ub-ver {
+  display: block; width: 100%; margin: 8px 0 0; padding: 12px; cursor: pointer; pointer-events: auto;
+  border: 1px solid #1C1C1C; border-radius: 999px; background: #1C1C1C; color: #D2D2D2;
+  font: 12px/1 "UB-Jakarta", system-ui, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -.02em;
+}
+#ub-panel .ub-ver:hover { background: #ACACAC; color: #1C1C1C; }
+/* minimizar */
+#ub-panel .ub-encoger {
+  position: absolute; top: 10px; right: 12px; width: 26px; height: 26px; padding: 0; cursor: pointer; pointer-events: auto;
+  border: 1px solid #1C1C1C; border-radius: 50%; background: none; color: #1C1C1C;
+  font: 800 14px/1 "UB-Jakarta", system-ui, sans-serif;
+}
+#ub-panel .ub-encoger:hover { background: #ACACAC; }
+#ub-panel .ub-tira { display: none; }
+/* minimizado: línea horizontal pegada abajo */
+#ub-panel.ub-mini { bottom: 0; width: auto; padding: 0; border-bottom: 0; border-radius: 18px 18px 0 0; }
+#ub-panel.ub-mini > :not(.ub-tira) { display: none; }
+#ub-panel.ub-mini .ub-tira {
+  display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 18px; white-space: nowrap;
+  border: 0; background: none; color: #1C1C1C; cursor: pointer; pointer-events: auto;
+  font: 400 10px/1.2 "UB-Jakarta", system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+#ub-panel .ub-columna { display: grid; grid-template-columns: auto 30px; column-gap: 6px; row-gap: 4px; text-align: left; }
+#ub-panel .ub-columna > span:last-child { grid-area: 1 / 1; }
+#ub-panel .ub-columna b { grid-area: 1 / 2; text-align: right; font-size: 11px; }
+#ub-panel .ub-vertical { grid-area: 2 / 1 / 3 / 3; display: block; height: 4px; border-radius: 4px; background: #888888; overflow: hidden; }
+#ub-panel .ub-vertical i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #D4F52E, #B9D71D); }
+#ub-panel .ub-subir {
+  display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #1C1C1C; border-radius: 50%;
+  font-weight: 800; font-size: 14px;
+}
+#ub-panel .ub-tira:hover .ub-subir { background: #ACACAC; }
+/* tarjeta modal: página oscurecida y desenfocada detrás */
+#ub-card {
+  position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
+  background: rgba(28, 28, 28, .6); backdrop-filter: blur(10px);
+}
+#ub-card iframe {
+  display: block; width: min(560px, calc(100vw - 32px)); height: min(860px, calc(100vh - 48px)); box-sizing: border-box;
+  background: #D2D2D2; border: 1px solid #1C1C1C; border-radius: 24px; overflow: hidden; box-shadow: 0 32px 90px rgba(28, 28, 28, .55);
+  color-scheme: light;
+}

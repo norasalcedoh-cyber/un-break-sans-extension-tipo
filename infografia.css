@@ -1,0 +1,67 @@
+/* Estética editorial suiza. Todo en Plus Jakarta Sans, para que siempre se lea. */
+@font-face { font-family: "UB-Jakarta"; font-weight: 400; src: url("fonts/jakarta-regular.ttf") format("truetype"); }
+@font-face { font-family: "UB-Jakarta"; font-weight: 800; src: url("fonts/jakarta.ttf") format("truetype"); }
+
+:root {
+  --negro: #1C1C1C; --claro: #D2D2D2; --medio: #ACACAC; --oscuro: #888888;
+  --lima: #D4F52E; --lima-sombra: #B9D71D;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; background: var(--claro); }
+body {
+  height: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column;
+  padding-bottom: 14px;   /* el desplazamiento no llega a las esquinas redondeadas */
+  background: var(--claro); color: var(--negro); text-align: left;
+  font: 400 13px/1.5 "UB-Jakarta", system-ui, sans-serif;
+}
+
+/* cabecera fija; el resto se desplaza dentro de la tarjeta */
+header { display: flex; justify-content: space-between; align-items: center; padding: 28px 40px 14px; }
+main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin-right: 6px;
+  padding: 12px 34px 12px 40px; scrollbar-width: thin; scrollbar-color: var(--oscuro) transparent; }
+
+.sobretitulo { font-weight: 800; font-size: 11px; text-transform: uppercase; border-bottom: 3px solid var(--lima); }
+.aspa { display: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--negro);
+  background: none; color: var(--negro); font-size: 13px; cursor: pointer; }
+.tarjeta .aspa { display: block; }
+.tarjeta #borrar { display: none; }   /* borrar datos solo desde la página del popup */
+
+h1 { font-weight: 800; font-size: 72px; line-height: .92; text-transform: uppercase; letter-spacing: -.055em; margin-bottom: 18px; }
+h2 { font-weight: 800; font-size: 24px; line-height: 1; text-transform: uppercase; letter-spacing: -.04em; margin-bottom: 10px; }
+section { border-top: 1px solid var(--negro); padding: 22px 0 24px; margin-top: 0; }
+#fuera:not(:empty) { margin-top: 6px; font-weight: 800; }
+#fuera + section { margin-top: 24px; }
+.nota { font-size: 12px; margin: 6px 0 12px; }
+
+/* lista 01-04 */
+ol { list-style: none; }
+li { display: grid; grid-template-columns: 34px 1fr 62px; border-top: 1px solid var(--negro); padding: 11px 0 12px; }
+.numero { font-weight: 800; font-size: 11px; padding-top: 3px; }
+.nombre { font-weight: 800; font-size: 17px; text-transform: uppercase; letter-spacing: -.035em; }
+.nombre small { display: inline; margin-left: 6px; font-weight: 400; font-size: 11px; letter-spacing: 0; }
+.explica { grid-column: 2 / 4; font-size: 12px; }
+li .valor { font-weight: 800; font-size: 19px; text-align: right; }
+li .pista { grid-column: 2 / 4; margin-top: 8px; }
+
+.pista { height: 5px; border-radius: 5px; background: var(--oscuro); overflow: hidden; }
+.pista i { display: block; height: 100%; background: linear-gradient(90deg, var(--lima), var(--lima-sombra)); }
+
+/* uso de hoy */
+.fila { display: grid; grid-template-columns: 120px 1fr 82px; gap: 10px; align-items: center; margin: 8px 0; }
+.fila .valor { text-align: right; }
+small { display: block; font-size: 11px; line-height: 1.3; }
+.datos { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; }
+.datos div { border-top: 1px solid var(--negro); padding: 8px 0 10px; }
+.datos b { display: block; font-weight: 800; font-size: 22px; letter-spacing: -.04em; }
+
+svg { display: block; width: 100%; height: auto; font: 11px "UB-Jakarta", system-ui, sans-serif; fill: var(--negro); }
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--negro); }
+th { font-weight: 800; }
+tr.incompleta td:last-child { text-decoration: underline 3px var(--lima-sombra); text-underline-offset: 3px; }
+
+.pildora { border: 1px solid var(--negro); border-radius: 999px; padding: 13px 22px; margin-bottom: 14px;
+  background: none; color: var(--negro); cursor: pointer; font: 800 12px/1 "UB-Jakarta", sans-serif; text-transform: uppercase; }
+.pildora:hover, .aspa:hover { background: var(--medio); }
+button:focus-visible { outline: 3px solid var(--lima); outline-offset: 2px; }

@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>UN-BREAK</title>
+<style>
+  @font-face { font-family: "UB-Jakarta"; src: url("fonts/jakarta-regular.ttf"); }
+  body { width: 220px; margin: 0; padding: 14px 16px; font: 13px/1.4 "UB-Jakarta", system-ui, sans-serif; }
+  label { display: flex; gap: 8px; align-items: center; margin: 8px 0; cursor: pointer; }
+  button { width: 100%; margin-top: 8px; padding: 8px; font: inherit; cursor: pointer; }
+</style>
+<!-- Interruptores: se guardan en chrome.storage.local y se aplican sin recargar -->
+<label><input type="checkbox" id="demo"> Modo demostración</label>
+<label><input type="checkbox" id="panel"> Panel de diagnóstico</label>
+<button id="uso">Ver mi uso</button>
+<script src="ajustes.js"></script>
+<script src="popup.js"></script>
