@@ -1,0 +1,24 @@
+UN-BREAK — 404 found
+Una tipografía que se rompe mientras haces scroll.
+
+Funciona en Google Chrome de ordenador, en Instagram, TikTok, X, Facebook y YouTube.
+No hace falta cuenta y tus datos no salen de tu navegador.
+
+CÓMO INSTALARLA
+
+1. Descomprime el ZIP (clic derecho > Extraer todo).
+2. Guarda la carpeta UN-BREAK en un sitio donde no la vayas a borrar.
+3. En Chrome, escribe en la barra de direcciones:  chrome://extensions
+4. Activa "Modo de desarrollador" (arriba a la derecha).
+5. Pulsa "Cargar descomprimida" y elige la carpeta UN-BREAK
+   (la que tiene dentro el archivo manifest.json).
+6. Abre una de las cinco redes, o recarga la pestaña si ya la tenías abierta.
+
+MODO DEMOSTRACIÓN
+
+Viene activado: las pausas duran como máximo 1 minuto. Para usar los tiempos
+normales (hasta 10 minutos), pulsa el icono de UN-BREAK y desmárcalo.
+
+PARA QUITARLA
+
+En chrome://extensions, pulsa "Quitar" en UN-BREAK.
