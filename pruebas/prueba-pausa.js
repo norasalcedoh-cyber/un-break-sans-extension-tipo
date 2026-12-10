@@ -9,8 +9,8 @@ const AHORA = 1800000000000;
 async function infografia(ub) {
   const nodos = {};
   const nodo = id => (nodos[id] ||= { addEventListener() {} });
-  const c = vm.createContext({ document: { getElementById: nodo }, setInterval() {},
-    Date: class extends Date { static now() { return AHORA; } },
+  const c = vm.createContext({ document: { getElementById: nodo }, setInterval() {}, clearInterval() {}, setTimeout() {}, clearTimeout() {},
+    Date: class extends Date { static now() { return AHORA + 5000; } },
     chrome: { storage: { local: { get: async () => ({ ub, ub_config: { demo: true } }) }, onChanged: { addListener() {} } } } });
   vm.runInContext(["ajustes.js", "recuperacion.js", "infografia.js"].map(lee).join("\n"), c);
   await new Promise(r => setImmediate(r));
@@ -38,7 +38,7 @@ const reloj = s => Math.floor(Math.round(s) / 60) + ":" + String(Math.round(s) %
   console.log("peor  exposición  esperada  infografía  aplicada  antes de tiempo  a tiempo");
   for (const [peor, exposicion, esperada] of filas) {
     const ub = { activo: 0, clics: 0, scroll: peor, elim: 0, exposicion, ultimo: AHORA, n: 0, pausas: [], dias: {} };
-    // pausas de menos de 3 s no cuentan: la infografía se consulta en el instante de salir
+    // la infografía se consulta 5 s después de salir (pausa en curso)
     const mostrada = await infografia(ub);
     let aplicada = "-", pronto = "-", atiempo = "-", bien = mostrada === reloj(esperada);
     if (esperada > 0) {

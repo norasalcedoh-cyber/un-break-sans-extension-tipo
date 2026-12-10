@@ -26,6 +26,7 @@ function actualizar(e, m, ahora) {
     const { niveles, queda, total } = recuperar(antes, hueco, e.exposicion, A);
     const peorAntes = Math.max(...Object.values(antes));
     const peor = Math.max(...Object.values(niveles));
+    const exposicion = e.exposicion;                  // la de salida, antes de reescalarla
     e.exposicion *= peorAntes ? peor / peorAntes : 0;
     e.scroll = niveles.scroll;
     e.elim = niveles.elim;
@@ -36,12 +37,15 @@ function actualizar(e, m, ahora) {
     e.pausas = [...e.pausas, {
       n: e.n, elim: queda.elim,                      // los usa content.js
       salida: e.ultimo, exigida: total, real: hueco, completa: hueco >= total,
-      alSalir: antes, alVolver: niveles
+      alSalir: antes, alVolver: niveles,
+      exposicion, navegado: e.sesion                 // para el registro de la infografía
     }].slice(-A.HISTORIAL);
+    e.sesion = 0;
   }
 
   /* tiempo visible desde el último aviso (dos pestañas a la vez no cuentan doble) */
   const dt = hueco > A.PAUSA_MINIMA ? 0 : Math.min(hueco, A.PAUSA_MINIMA);
+  e.sesion += dt;                                     // navegado desde la última pausa
   if (m.cuenta) e.activo += dt;
   e.clics = Math.min(A.FRAG_clics, Math.max(0, e.clics - (A.FRAG_olvido / 60) * dt) + (m.clics || 0));
 

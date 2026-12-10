@@ -8,19 +8,22 @@
 <body>
   <!-- Consulta voluntaria. Es la tarjeta que abre el panel flotante y la página del popup. -->
   <header>
-    <span class="sobretitulo">En directo — tu uso</span>
+    <span class="sobretitulo">Registro — tu uso</span>
     <button type="button" class="aspa" id="cerrar" aria-label="Cerrar">✕</button>
   </header>
 
   <main>
-    <h1>Tu pausa<br><span id="pausa">0:00</span>.</h1>
-    <p><b>Si sales ahora, esto es lo que tendrías que descansar.</b></p>
-    <p id="motivo"></p>
-    <p id="fuera"></p>
+    <h1 id="titulo"></h1>
+    <p id="necesaria">Para recuperar la letra del todo: <b><span id="pausa"></span></b> fuera de las redes.</p>
+    <p id="mensaje"></p>
+    <h2 id="ultima">Tu última pausa</h2>
+    <p id="resultado"></p>
+    <div class="datos" id="foto"></div>
+    <p id="porque"></p>
 
-    <section>
+    <section id="sec-ejes">
       <h2>Tus cuatro ejes</h2>
-      <p class="nota" id="nota-ejes"></p>
+      <p class="nota">Lo que queda de cada eje durante esta pausa.</p>
       <ol id="ejes"></ol>
     </section>
     <section>
@@ -29,12 +32,12 @@
       <div id="grafico"></div>
       <p class="nota" id="nota-minima"></p>
     </section>
-    <section>
+    <section id="sec-gantt">
       <h2>Cómo te recuperas</h2>
       <p class="nota">Cada barra negra es el momento de la pausa en el que ese eje vuelve a la normalidad.</p>
       <div id="gantt"></div>
     </section>
-    <section><h2>Tu uso hoy</h2><div id="hoy"></div></section>
+    <section><h2>Tu uso hoy</h2><div id="hoy"></div><p class="nota" id="actualizado"></p></section>
     <section><h2>Historial de pausas</h2><div id="historial"></div></section>
 
     <button type="button" class="pildora" id="borrar">Borrar mis datos</button>

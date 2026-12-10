@@ -19,7 +19,7 @@ const AJUSTES = {
     KERN_inactividad: 2.5,    // s sin gestos para considerar inactivo (solo si KERN_solo_activo)
 
     /* FRAG: clics */
-    FRAG_clics: 5,            // clics para el 100 %                   (Tabla 2)
+    FRAG_clics: 3,            // clics para el 100 % (la Tabla 2 decía 5)
     FRAG_olvido: 0,           // clics que se olvidan por minuto (0 = ninguno)
 
     /* SCRL: velocidad de scroll */
@@ -32,7 +32,7 @@ const AJUSTES = {
 
     /* ELIM: permanencia */
     ELIM_espera: 2,           // s sin moverse antes de empezar        (Tabla 2)
-    ELIM_completo: 20,        // s sin moverse para el 100 % (el artículo decía 6)
+    ELIM_completo: 6,         // s sin moverse para el 100 %           (Tabla 2)
 
     /* recuperación */
     PAUSA_MINIMA: 3,          // las ausencias más cortas (s) no cuentan

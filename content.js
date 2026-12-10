@@ -1,3 +1,5 @@
+/* SCRL y ELIM vuelven solos (al parar el scroll y al salir la publicación de la pantalla).
+   KERN y FRAG no bajan mientras navegas: solo se recuperan con la pausa (ver recuperacion.js). */
 (() => {
   const A = ajustesDe(AJUSTES.DEMO_INICIAL);   // valores en vigor; cambian con el popup
   let verPanel = AJUSTES.PANEL_INICIAL;
@@ -286,7 +288,7 @@
     }
     if (verPanel) {
       pintarFila("KERN", nivel.KERN, `${activo.toFixed(0)} s en la web`);
-      pintarFila("FRAG", nivel.FRAG, `${Math.floor(clics)} clics`);
+      pintarFila("FRAG", nivel.FRAG, `${Math.floor(Math.min(clics, A.FRAG_clics))} de ${A.FRAG_clics} clics`);
       pintarFila("SCRL", nivel.SCRL, `${velocidad.toFixed(0)} px/s · ${pasadas.toFixed(1)} publicaciones`);
       pintarFila("ELIM", elim, `${quieto.toFixed(0)} s sin moverse`);
     }

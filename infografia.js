@@ -16,7 +16,26 @@
   const reloj = s => { const t = Math.round(s); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
   const duracion = s => s < 60 ? Math.round(s) + " s" : Math.floor(Math.round(s) / 60) + " min" + (Math.round(s) % 60 ? " " + (Math.round(s) % 60) + " s" : "");
 
+  const tiempoFuera = s => s < 3600 ? reloj(s) : Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min";
+  /* por qué esa espera: las dos cosas de las que depende */
+  const porque = (niveles, exposicion) => {
+    const [k, v] = Object.entries(niveles).sort((a, b) => b[1] - a[1])[0];
+    return v <= 0 || exposicion === undefined ? "" :
+      `Por qué: tu eje más roto, ${EJES.find(e => e[0] === k)[1]}, llegó al ${pct(v)} y acumulaste ${duracion(exposicion)} con la letra alterada.`;
+  };
+  /* las pausas guardadas antes de este cambio no tienen navegado ni exposición */
+  const tiempo = s => s === undefined ? "—" : reloj(s);
+  const cuando = ms => new Date(ms).toLocaleString("es-ES", diaDe(ms) === diaDe(Date.now())
+    ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const dato = (valor, nombre) => `<div><b>${valor}</b>${nombre}</div>`;
+  const peorEje = niveles => {
+    const [k, v] = Object.entries(niveles).sort((a, b) => b[1] - a[1])[0];
+    return dato(v > 0 ? EJES.find(e => e[0] === k)[1] + " " + pct(v) : "Ninguno", "eje más roto");
+  };
+
   let estado = { ...ESTADO_INICIAL }, demo = AJUSTES.DEMO_INICIAL;
+  let pintado = "", espera = null, cuentaAtras = null;
+  let alAbrir = null;   // espera calculada al abrir: se queda fija mientras navegas
 
   const barra = (etiqueta, fraccion, valor) =>
     `<div class="fila">${etiqueta}<div class="pista"><i style="width:${(fraccion * 100).toFixed(1)}%"></i></div><div class="valor">${valor}</div></div>`;
@@ -42,9 +61,11 @@
       g += `<polyline points="${puntos.join(" ")}" fill="none" stroke="#1C1C1C" stroke-width="${0.5 + nivel * 2}"/>`;
       g += `<text x="${x0 + ancho + 6}" y="${Y(duracionPausa(n, C.EXPOSICION_COMPLETA, C)) + 4}">${pct(nivel)}</text>`;
     }
-    const px = X(exposicion), derecha = px > 300;
-    g += `<circle cx="${px}" cy="${Y(pausa)}" r="7" fill="#D4F52E" stroke="#1C1C1C" stroke-width="2"/>`;
-    g += `<text x="${px + (derecha ? -11 : 11)}" y="${Y(pausa) - 8}" text-anchor="${derecha ? "end" : "start"}" font-weight="800">tú: ${reloj(pausa)}</text>`;
+    if (exposicion !== undefined) {
+    const px = X(exposicion), derecha = px > 300, py = Y(Math.min(pausa, C.TIEMPO_MAXIMO));
+    g += `<circle cx="${px}" cy="${py}" r="7" fill="#D4F52E" stroke="#1C1C1C" stroke-width="2"/>`;
+    g += `<text x="${px + (derecha ? -11 : 11)}" y="${py - 8}" text-anchor="${derecha ? "end" : "start"}" font-weight="800">tú: ${reloj(pausa)}</text>`;
+    }
     g += `<text x="0" y="12">pausa</text><text x="${W}" y="12" text-anchor="end">peor eje</text>`;
     g += `<text x="${x0 + ancho / 2}" y="${H - 6}" text-anchor="middle">tiempo con la letra alterada</text>`;
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pausa según el tiempo alterado">${g}</svg>`;
@@ -52,15 +73,15 @@
 
   /* diagrama de tramos de la Tabla 3, en el tiempo real de tu pausa */
   function gantt(C, alSalir, total, fuera) {
-    if (total <= 0) return "<p>Ahora mismo no necesitas ninguna pausa.</p>";
+    if (total <= 0) return "<p>Esta vez no hace falta ninguna pausa.</p>";
     const W = 470, x0 = 8, ancho = 454, fila = 44;
     const X = f => x0 + ancho * f;
-    const ahora = fuera === null ? null : recuperar(alSalir, fuera, estado.exposicion, C);
+    const ahora = recuperar(alSalir, fuera, estado.exposicion, C);
     let g = "";
     EJES.forEach(([k, , nombre], i) => {
       const [ini, fin] = C.TRAMOS[k], y = i * fila;
       let texto = `${nombre}: de ${reloj(ini * total)} a ${reloj(fin * total)}`;
-      if (ahora && alSalir[k] > 0) {
+      if (alSalir[k] > 0) {
         const hecho = 1 - ahora.queda[k];
         texto += hecho >= 1 ? " · recuperado" : hecho > 0 ? " · va al " + pct(hecho) : " · sin recuperar";
       }
@@ -71,10 +92,8 @@
     const base = EJES.length * fila;
     for (const f of [0, 0.25, 0.5, 0.75, 1])
       g += `<text x="${X(f)}" y="${base + 16}" text-anchor="${f === 0 ? "start" : f === 1 ? "end" : "middle"}">${reloj(f * total)}</text>`;
-    if (fuera !== null) {
-      const x = X(Math.min(1, fuera / total));
-      g += `<line x1="${x}" x2="${x}" y1="18" y2="${base}" stroke="#B9D71D" stroke-width="3"/>`;
-    }
+    const x = X(Math.min(1, fuera / total));
+    g += `<line x1="${x}" x2="${x}" y1="18" y2="${base}" stroke="#B9D71D" stroke-width="3"/>`;
     return `<svg viewBox="0 0 ${W} ${base + 22}" role="img" aria-label="Tramos de recuperación">${g}</svg>`;
   }
 
@@ -105,65 +124,117 @@
     const lista = (estado.pausas || []).filter(p => p.alSalir).reverse();
     if (!lista.length) return "<p>Todavía no hay pausas guardadas.</p>";
     const filas = lista.map(p => {
-      const resultado = p.exigida <= 0 ? "no hacía falta pausa" : p.completa ? "completa"
-        : "volviste antes: la letra estaba recuperada al " + pct(recuperada(p));
+      const resultado = p.exigida <= 0 ? "no hacía falta" : p.completa ? "letra recuperada"
+        : `te faltaron ${reloj(p.exigida - p.real)} (recuperada al ${pct(recuperada(p))})`;
       return `<tr class="${p.completa ? "" : "incompleta"}">
         <td>${new Date(p.salida).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
-        <td>${reloj(p.exigida)}</td><td>${reloj(p.real)}</td><td>${resultado}</td></tr>`;
+        <td>${tiempo(p.navegado)}</td><td>${tiempo(p.exposicion)}</td>
+        <td>${reloj(p.exigida)}</td><td>${tiempoFuera(p.real)}</td><td>${resultado}</td></tr>`;
     }).join("");
-    return `<table><tr><th>Salida</th><th>Exigida</th><th>Real</th><th>Resultado</th></tr>${filas}</table>
+    return `<p class="nota">La letra pide un tiempo fuera según cuánto se ha roto. No te bloquea: si vuelves antes, vuelve rota en parte.</p><table><tr><th>Saliste</th><th>Navegaste</th><th>Letra alterada</th><th>Tenías que estar fuera</th><th>Estuviste</th><th>Resultado</th></tr>${filas}</table>
       <p class="nota">El porcentaje recuperado suma el desgaste de los cuatro ejes. No coincide con el porcentaje de pausa cumplida porque se recuperan por tramos.</p>`;
   }
 
-  function pintar() {
-    const C = ajustesDe(demo);
-    const alSalir = nivelesDe(estado, C);
-    const total = duracionPausa(alSalir, estado.exposicion, C);
-
-    /* ¿fuera de las redes ahora? Igual que fondo.js: sin avisos durante más de PAUSA_MINIMA */
+  /* segundos fuera de las redes, o null si estás navegando. Igual que fondo.js */
+  const fueraDe = C => {
     const hueco = estado.ultimo ? (Date.now() - estado.ultimo) / 1000 : 0;
-    const fuera = hueco > C.PAUSA_MINIMA ? hueco : null;
-    const actuales = fuera === null ? alSalir : recuperar(alSalir, fuera, estado.exposicion, C).niveles;
+    return hueco > C.PAUSA_MINIMA ? hueco : null;
+  };
 
-    $("pausa").textContent = reloj(total);
-    const [k, peor] = Object.entries(alSalir).sort((a, b) => b[1] - a[1])[0];
-    $("motivo").textContent = peor > 0
-      ? `Porque tu eje más degradado es ${EJES.find(e => e[0] === k)[1]} (${pct(peor)}) y llevas ${duracion(estado.exposicion)} con la letra alterada.`
-      : "No hace falta pausa: la letra está intacta.";
-    $("fuera").textContent = fuera === null || total <= 0 ? ""
-      : fuera >= total ? "Estás fuera y la pausa ya está completa."
-      : `Llevas ${reloj(fuera)} fuera. Faltan ${reloj(total - fuera)}.`;
-
-    $("nota-ejes").textContent = fuera === null ? "Valores actuales."
-      : "Lo que queda ahora, con la recuperación de la pausa que llevas.";
-
+  /* estado A: lo único que se mueve mientras estás fuera */
+  function enCurso(C, alSalir, total) {
+    const fuera = (Date.now() - estado.ultimo) / 1000;
+    const actuales = recuperar(alSalir, fuera, estado.exposicion, C).niveles;
+    $("titulo").innerHTML = "Espera<br>" + reloj(Math.max(0, total - fuera));
+    $("resultado").textContent = total <= 0 ? "No hace falta pausa: la letra está intacta."
+      : fuera >= total ? "Pausa completa: la letra ya está recuperada." : "";
     $("ejes").innerHTML = EJES.map(([clave, eje, nombre, explica], i) => {
       const v = actuales[clave];
       return `<li><span class="numero">0${i + 1}</span><span class="nombre">${nombre}<small>${eje}</small></span>
         <span class="valor">${pct(v)}</span><span class="explica">${explica}</span>
         <span class="pista"><i style="width:${(v * 100).toFixed(1)}%"></i></span></li>`;
     }).join("");
-
-    $("grafico").innerHTML = grafico(C, estado.exposicion, total);
-    $("nota-minima").textContent =
-      `El punto lima eres tú. Aunque hayas navegado poco, la pausa nunca baja del ${pct(C.DURACION_MINIMA)} del máximo que corresponde a tu peor eje.`;
     $("gantt").innerHTML = gantt(C, alSalir, total, fuera);
+    if (fuera >= total) clearInterval(cuentaAtras);   // ya no queda nada que mover
+  }
+
+  function pintar(C, vista) {
+    const ultima = (estado.pausas || []).filter(p => p.alSalir).at(-1);
+    let punto = [], foto = "", resultado = "", motivo = "";
+    clearInterval(cuentaAtras);
+    $("sec-ejes").hidden = $("sec-gantt").hidden = $("necesaria").hidden = vista !== "A";
+    $("foto").hidden = vista === "C";
+    /* lo primero es siempre el número que toca esperar. En A lo escribe enCurso(); navegando se
+       calcula una sola vez al abrir (y de nuevo solo si hay otra pausa o cambia el modo) */
+    if (vista !== "A") {
+      if (alAbrir?.n !== estado.n || alAbrir.demo !== demo)
+        alAbrir = { n: estado.n, demo, total: duracionPausa(nivelesDe(estado, C), estado.exposicion, C) };
+      $("titulo").innerHTML = "Espera<br>" + reloj(alAbrir.total);
+    }
+    $("ultima").hidden = vista !== "B";
+    $("mensaje").textContent = vista === "A" ? ""
+      : (alAbrir.total > 0 ? "Es lo que tienes que estar fuera de las redes para recuperar la letra. Calculado al abrir esta tarjeta."
+        : "La letra está intacta: no hace falta esperar.")
+        + (vista === "C" ? " Todavía no has hecho ninguna pausa." : "");
+
+    if (vista === "A") {   // la foto del momento en que saliste
+      const alSalir = nivelesDe(estado, C);
+      const total = duracionPausa(alSalir, estado.exposicion, C);
+      foto = dato(cuando(estado.ultimo), "hora de salida") + dato(reloj(estado.sesion), "tiempo navegado") +
+        dato(reloj(estado.exposicion), "con la letra alterada") + peorEje(alSalir);
+      $("pausa").textContent = reloj(total);
+      punto = [estado.exposicion, total];
+      motivo = porque(alSalir, estado.exposicion);
+      enCurso(C, alSalir, total);
+      if ((Date.now() - estado.ultimo) / 1000 < total) cuentaAtras = setInterval(() => enCurso(C, alSalir, total), 1000);
+    }
+    if (vista === "B") {
+      foto = dato(cuando(ultima.salida), "hora de salida") + dato(tiempo(ultima.navegado), "navegado") +
+        dato(tiempo(ultima.exposicion), "con la letra alterada") + peorEje(ultima.alSalir) +
+        dato(reloj(ultima.exigida), "tenías que estar fuera") + dato(tiempoFuera(ultima.real), "estuviste fuera");
+      motivo = porque(ultima.alSalir, ultima.exposicion);
+      resultado = ultima.exigida <= 0 ? "No hacía falta pausa." : ultima.completa ? "Completa: la letra volvió entera."
+        : `Volviste antes: te faltaron ${reloj(ultima.exigida - ultima.real)} y la letra estaba recuperada al ${pct(recuperada(ultima))}.`;
+      punto = [ultima.exposicion, ultima.exigida];
+    }
+    $("foto").innerHTML = foto;
+    $("porque").textContent = motivo;
+    if (vista !== "A") $("resultado").textContent = resultado;
+
+    $("grafico").innerHTML = grafico(C, ...punto);
+    $("nota-minima").textContent = vista === "C" ? "Aquí aparecerá tu primera pausa."
+      : `El punto lima es ${vista === "A" ? "esta pausa" : "tu última pausa"}. Aunque hayas navegado poco, la pausa nunca baja del ${pct(C.DURACION_MINIMA)} del máximo que corresponde a tu peor eje.`;
     $("hoy").innerHTML = hoy();
+    $("actualizado").textContent = "Actualizado a las " + new Date(Date.now()).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
     $("historial").innerHTML = historial();
     $("pie").textContent = (demo
       ? "Modo demostración activo: los tiempos de pausa y de exposición están reducidos a 1 minuto. "
       : "Modo normal. ") + "Las cifras son provisionales. Los datos se quedan en este navegador.";
   }
 
+  /* Es un registro: solo se repinta si cambia el estado (A, B o C), hay una pausa nueva,
+     se borran los datos, cambia el modo o, para «Tu uso hoy», cambia el minuto.
+     Navegando, el almacén cambia cada segundo y eso por sí solo no repinta nada. */
+  function revisar() {
+    const C = ajustesDe(demo);
+    const vista = fueraDe(C) !== null ? "A" : (estado.pausas || []).some(p => p.alSalir) ? "B" : "C";
+    const firma = [vista, demo, estado.n, (estado.pausas || []).length, Object.keys(estado.dias || {}).length,
+      vista === "A" ? estado.ultimo : Math.floor(Date.now() / 60000)].join();
+    if (firma !== pintado) { pintado = firma; pintar(C, vista); }
+    clearTimeout(espera);
+    /* una sola comprobación para cuando se cumpla PAUSA_MINIMA sin actividad en las redes */
+    if (vista !== "A" && estado.ultimo)
+      espera = setTimeout(revisar, estado.ultimo + C.PAUSA_MINIMA * 1000 - Date.now() + 100);
+  }
+
   const cargar = async () => {
     const { ub, ub_config } = await chrome.storage.local.get(["ub", "ub_config"]);
     estado = { ...ESTADO_INICIAL, ...ub };
     demo = ub_config?.demo ?? AJUSTES.DEMO_INICIAL;
-    pintar();
+    revisar();
   };
 
   chrome.storage.onChanged.addListener(cargar);
-  setInterval(pintar, 1000);   // fuera de las redes no cambia el almacén, pero sí el tiempo de pausa
   $("borrar").addEventListener("click", () => {
     if (confirm("Se borrarán el historial y las estadísticas. El desgaste actual de la letra se mantiene: solo se recupera descansando."))
       chrome.runtime.sendMessage({ tipo: "borrar" });

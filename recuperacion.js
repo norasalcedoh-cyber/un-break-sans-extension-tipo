@@ -1,5 +1,7 @@
 /* ============================================================
    RECUPERACIÓN: la degradación es rápida, la recuperación lenta.
+   SCRL y ELIM vuelven solos mientras navegas (ver content.js); KERN y FRAG
+   solo con la pausa. La pausa recupera los cuatro por tramos.
    Solo cálculo. Los números están en ajustes.js.
    niveles: { scroll, frag, kern, elim } de 0 a 1.
    C: valores en vigor (ajustesDe).
@@ -28,7 +30,7 @@ function recuperar(niveles, segundos, exposicion, C) {
 }
 
 /* ---------- estado guardado: lo usan fondo.js y la infografía ---------- */
-const ESTADO_INICIAL = { activo: 0, clics: 0, scroll: 0, elim: 0, exposicion: 0, ultimo: 0, n: 0, pausas: [], dias: {} };
+const ESTADO_INICIAL = { activo: 0, clics: 0, scroll: 0, elim: 0, exposicion: 0, ultimo: 0, n: 0, pausas: [], dias: {}, sesion: 0 };
 const acotar = x => Math.min(1, Math.max(0, x));
 
 /* nivel de KERN (0-1) según los segundos acumulados, y al revés */
