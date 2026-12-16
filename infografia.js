@@ -209,7 +209,8 @@
     $("historial").innerHTML = historial();
     $("pie").textContent = (demo
       ? "Modo demostración activo: los tiempos de pausa y de exposición están reducidos a 1 minuto. "
-      : "Modo normal. ") + "Las cifras son provisionales. Los datos se quedan en este navegador.";
+      : "Modo normal. ") + "Las cifras son provisionales. Los datos se quedan en este navegador." +
+      (chrome.runtime?.getManifest ? " Versión " + chrome.runtime.getManifest().version + "." : "");
   }
 
   /* Es un registro: solo se repinta si cambia el estado (A, B o C), hay una pausa nueva,
@@ -247,47 +248,12 @@
     if (confirm("Se borrarán el historial y las estadísticas. El desgaste actual de la letra se mantiene: solo se recupera descansando."))
       chrome.runtime.sendMessage({ tipo: "borrar" });
   });
-  /* dentro de la tarjeta (iframe): botón de cerrar y tecla Esc */
+  /* dentro de la tarjeta (iframe): la página pone el desplazamiento y los botones; aquí solo se mide */
   if (typeof parent !== "undefined" && typeof window !== "undefined" && parent !== window) {
     document.documentElement.classList.add("tarjeta");
-    const cerrar = () => parent.postMessage({ ub: "cerrar" }, "*");
-    /* en el modo móvil de Chrome un toque dentro de la tarjeta no siempre llega como clic */
-    const pulsar = (boton, accion) => {
-      boton.addEventListener("click", accion);
-      let toque = null;
-      boton.addEventListener("touchstart", e => (toque = e.changedTouches[0]), { passive: true });
-      boton.addEventListener("touchend", e => {
-        const t = e.changedTouches[0];
-        if (!toque || Math.hypot(t.clientX - toque.clientX, t.clientY - toque.clientY) > 12) return;
-        e.preventDefault();   // así no se repite como clic
-        accion();
-      });
-    };
-    pulsar($("cerrar"), cerrar);
-    addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
-
-    /* Desplazar la tarjeta sin depender de la rueda. En el modo móvil de Chrome el
-       ratón hace de dedo y dentro de la tarjeta no siempre desliza. */
-    const main = document.querySelector("main"), bajar = $("bajar");
-    const alFinal = () => main.scrollTop + main.clientHeight >= main.scrollHeight - 4;
-    const flecha = () => {
-      bajar.hidden = main.scrollHeight <= main.clientHeight + 4;
-      bajar.textContent = alFinal() ? "↑" : "↓";
-      bajar.setAttribute("aria-label", alFinal() ? "Volver arriba" : "Bajar");
-    };
-    pulsar(bajar, () =>
-      main.scrollTo({ top: alFinal() ? 0 : main.scrollTop + main.clientHeight * 0.8, behavior: "smooth" }));
-    main.addEventListener("scroll", flecha);
-    addEventListener("resize", flecha);
-    new MutationObserver(flecha).observe(main, { childList: true, subtree: true });
-    flecha();
-    /* arrastrar con el ratón (con el dedo real ya desliza el navegador) */
-    let inicio = null;
-    main.addEventListener("pointerdown", e => {
-      if (e.pointerType === "mouse" && e.button === 0 && !e.target.closest("button")) inicio = { y: e.clientY, top: main.scrollTop };
-    });
-    addEventListener("pointermove", e => { if (inicio && e.buttons & 1) main.scrollTop = inicio.top - (e.clientY - inicio.y); });
-    for (const fin of ["pointerup", "pointercancel"]) addEventListener(fin, () => (inicio = null));
+    new ResizeObserver(() => parent.postMessage({ ub: "alto", alto: Math.ceil(document.body.getBoundingClientRect().height) }, "*"))
+      .observe(document.body);
+    addEventListener("keydown", e => { if (e.key === "Escape") parent.postMessage({ ub: "cerrar" }, "*"); });
   }
   cargar();
 })();

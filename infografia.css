@@ -69,16 +69,12 @@ tr.incompleta td:last-child { text-decoration: underline 3px var(--lima-sombra);
 .pildora:hover, .aspa:hover { background: var(--medio); }
 button:focus-visible { outline: 3px solid var(--lima); outline-offset: 2px; }
 
-/* En pestaña propia se desplaza la página entera, también con el ratón sobre los márgenes */
-html:not(.tarjeta), html:not(.tarjeta) body { height: auto; min-height: 100%; }
-html:not(.tarjeta) main { flex: none; overflow: visible; }
-.tarjeta main { overscroll-behavior: contain; touch-action: pan-y; cursor: grab; user-select: none; }
-.tarjeta main:active { cursor: grabbing; }
-/* flecha para bajar: funciona con clic o toque en cualquier modo */
-.bajar { position: fixed; right: 22px; bottom: 22px; width: 46px; height: 46px; border-radius: 50%;
-  border: 1px solid var(--negro); background: var(--negro); color: var(--claro); cursor: pointer;
-  font: 800 20px/1 "UB-Jakarta", system-ui, sans-serif; box-shadow: 0 8px 22px rgba(28, 28, 28, .35); }
-.bajar:hover { background: var(--lima); color: var(--negro); }
+/* Se desplaza la página entera (en pestaña) o la hoja que la contiene (en la tarjeta) */
+html, body { height: auto; }
+html:not(.tarjeta) body { min-height: 100%; }
+main { flex: none; overflow: visible; }
+html.tarjeta { overflow: hidden; }
+.tarjeta .aspa { visibility: hidden; }   /* la ✕ la pone la página, siempre a la vista */
 
 /* pantallas estrechas */
 @media (max-width: 500px) {

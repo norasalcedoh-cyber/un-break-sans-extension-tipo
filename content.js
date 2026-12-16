@@ -216,11 +216,33 @@
     card = crear("div", "", "", null);
     card.id = "ub-card";
     card.addEventListener("click", e => { if (e.target === card) cerrarCard(); });   // clic fuera
-    /* la rueda o el dedo sobre el fondo no mueven la red de detrás */
-    for (const tipo of ["wheel", "touchmove"]) card.addEventListener(tipo, e => e.preventDefault(), { passive: false });
-    marco = crear("iframe", "", "", card);
+    const caja = crear("div", "ub-caja", "", card);
+    const hoja = crear("div", "ub-hoja", "", caja);
+    marco = crear("iframe", "", "", hoja);
     marco.title = "Mi uso";
+    marco.scrolling = "no";
     marco.src = chrome.runtime.getURL("infografia.html");
+    const equis = crear("button", "ub-cerrar", "✕", caja);
+    equis.type = "button";
+    equis.title = "Cerrar";
+    equis.addEventListener("click", cerrarCard);
+
+    /* El desplazamiento lo hace la página, no la tarjeta: así responde a rueda, ratón,
+       dedo y al modo móvil de Chrome, y la red de detrás no se mueve */
+    card.addEventListener("wheel", e => {
+      e.preventDefault();
+      e.stopPropagation();
+      hoja.scrollTop += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+    }, { passive: false });
+    card.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+    let inicio = null;
+    hoja.addEventListener("pointerdown", e => {
+      if (e.target === hoja && e.offsetX > hoja.clientWidth) return;   // la barra de desplazamiento va sola
+      inicio = { y: e.clientY, top: hoja.scrollTop };
+      hoja.setPointerCapture(e.pointerId);
+    });
+    hoja.addEventListener("pointermove", e => { if (inicio) hoja.scrollTop = inicio.top - (e.clientY - inicio.y); });
+    for (const fin of ["pointerup", "pointercancel"]) hoja.addEventListener(fin, () => (inicio = null));
     html.appendChild(card);
   };
   if (AJUSTES.BOTON_EN_PANEL) {
@@ -240,6 +262,8 @@
     addEventListener("message", e => {
       if (!marco || e.source !== marco.contentWindow) return;   // solo mensajes de nuestra tarjeta
       if (e.data?.ub === "cerrar") cerrarCard();
+      /* la tarjeta dice cuánto mide su contenido */
+      if (e.data?.ub === "alto") marco.style.height = e.data.alto + "px";
     });
     addEventListener("keydown", e => { if (e.key === "Escape") cerrarCard(); });
   }

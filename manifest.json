@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UN-BREAK (solo tipografía)",
-  "version": "1.10",
+  "version": "1.11",
   "description": "Tu tipografía en Instagram, TikTok, X, YouTube y Facebook, reaccionando a tiempo de uso, clics, scroll y permanencia.",
   "content_scripts": [
     {
