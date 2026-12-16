@@ -93,7 +93,8 @@
   const haSalido = el => !el.isConnected || visible(el) === 0;
 
   /* ESTADO COMPARTIDO Y RECUPERACIÓN (ver fondo.js y recuperacion.js) */
-  let pendientes = 0, pausaVista = null, ultimoAviso = 0;
+  let pendientes = 0, pausaVista = null, ultimoAviso = 0, obsoleto = false;
+  const viva = () => { try { return !!chrome.runtime?.id; } catch (e) { return false; } };
   let adoptar = true;   // recién visible: manda el estado compartido
   const maxElim = () => Math.max(0, ...[...borrados.values()].map(b => b.nivel)) / 100;
 
@@ -131,7 +132,7 @@
       chrome.runtime.sendMessage(mensaje, e => {
         if (!chrome.runtime.lastError && e && !document.hidden) aplicar(e);
       });
-    } catch (e) { /* la extensión se ha recargado: hay que recargar la página */ }
+    } catch (e) { obsoleto = true; }   // la extensión se recargó: esta pestaña necesita F5
   };
   /* aviso al ocultarse o cerrarse (marca la hora de salida) y al volver */
   document.addEventListener("visibilitychange", () => {
@@ -153,7 +154,7 @@
     padre?.appendChild(el);
     return el;
   };
-  crear("div", "ub-sobretitulo", "En directo", panel);
+  const titulo = crear("div", "ub-sobretitulo", "En directo", panel);
   const encoger = crear("button", "ub-encoger", "↓", panel);
   encoger.type = "button";
   encoger.title = "Minimizar";
@@ -180,10 +181,20 @@
   }
   crear("span", "ub-subir", "↑", tira);
   /* se recuerda en todas las pestañas y al recargar */
-  const minimizar = mini => { panel.className = mini ? "ub-mini" : ""; };
-  const guardarMini = mini => { minimizar(mini); chrome.storage.local.set({ ub_mini: mini }); };
+  /* en pantallas pequeñas empieza minimizado para no tapar la red; ↑ lo abre mientras haga falta */
+  const pequena = matchMedia("(max-width: 600px), (max-height: 560px)");
+  let miniGuardado = false, abierto = false;
+  const pintarMini = () => panel.classList.toggle("ub-mini", pequena.matches ? !abierto : miniGuardado);
+  const minimizar = mini => { miniGuardado = mini; pintarMini(); };
+  const guardarMini = mini => {
+    abierto = !mini;
+    if (pequena.matches) return pintarMini();
+    minimizar(mini);
+    chrome.storage.local.set({ ub_mini: mini });
+  };
   encoger.addEventListener("click", () => guardarMini(true));
   tira.addEventListener("click", () => guardarMini(false));
+  pequena.addEventListener("change", pintarMini);
   chrome.storage.local.get("ub_mini").then(r => minimizar(!!r.ub_mini));
   chrome.storage.onChanged.addListener(cambios => {
     if (cambios.ub_mini) minimizar(!!cambios.ub_mini.newValue);
@@ -205,6 +216,8 @@
     card = crear("div", "", "", null);
     card.id = "ub-card";
     card.addEventListener("click", e => { if (e.target === card) cerrarCard(); });   // clic fuera
+    /* la rueda o el dedo sobre el fondo no mueven la red de detrás */
+    for (const tipo of ["wheel", "touchmove"]) card.addEventListener(tipo, e => e.preventDefault(), { passive: false });
     marco = crear("iframe", "", "", card);
     marco.title = "Mi uso";
     marco.src = chrome.runtime.getURL("infografia.html");
@@ -213,7 +226,17 @@
   if (AJUSTES.BOTON_EN_PANEL) {
     const boton = crear("button", "ub-ver", "Ver mi uso →", panel);
     boton.type = "button";
-    boton.addEventListener("click", () => card ? cerrarCard() : abrirCard());
+    /* también en la barra minimizada, para no tener que abrir el panel */
+    const rapido = crear("button", "ub-uso", "Ver uso →", panel);
+    rapido.type = "button";
+    const alternar = () => {
+      if (!obsoleto && viva()) return card ? cerrarCard() : abrirCard();
+      obsoleto = true;   // la extensión se actualizó: hace falta recargar la página
+      titulo.textContent = "Recarga la página (F5)";
+      boton.textContent = rapido.textContent = "Recarga con F5";
+    };
+    boton.addEventListener("click", alternar);
+    rapido.addEventListener("click", alternar);
     addEventListener("message", e => {
       if (!marco || e.source !== marco.contentWindow) return;   // solo mensajes de nuestra tarjeta
       if (e.data?.ub === "cerrar") cerrarCard();
@@ -236,6 +259,7 @@
   let anterior = null;   // publicación en la que estaba el usuario
   setInterval(() => {
     if (document.hidden) { ultimaAccion = antes = performance.now(); return; }   // oculta: no se calcula nada
+    if (obsoleto && titulo.textContent !== "Recarga la página (F5)") titulo.textContent = "Recarga la página (F5)";
     const n = performance.now(), dt = clamp((n - antes) / 1000, 0, 0.5);
     antes = n;
     if (n - ultimoAviso >= A.AVISO) avisar();

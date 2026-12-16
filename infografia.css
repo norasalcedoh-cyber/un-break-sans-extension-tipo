@@ -68,3 +68,40 @@ tr.incompleta td:last-child { text-decoration: underline 3px var(--lima-sombra);
   background: none; color: var(--negro); cursor: pointer; font: 800 12px/1 "UB-Jakarta", sans-serif; text-transform: uppercase; }
 .pildora:hover, .aspa:hover { background: var(--medio); }
 button:focus-visible { outline: 3px solid var(--lima); outline-offset: 2px; }
+
+/* En pestaña propia se desplaza la página entera, también con el ratón sobre los márgenes */
+html:not(.tarjeta), html:not(.tarjeta) body { height: auto; min-height: 100%; }
+html:not(.tarjeta) main { flex: none; overflow: visible; }
+.tarjeta main { overscroll-behavior: contain; touch-action: pan-y; cursor: grab; user-select: none; }
+.tarjeta main:active { cursor: grabbing; }
+/* flecha para bajar: funciona con clic o toque en cualquier modo */
+.bajar { position: fixed; right: 22px; bottom: 22px; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--negro); background: var(--negro); color: var(--claro); cursor: pointer;
+  font: 800 20px/1 "UB-Jakarta", system-ui, sans-serif; box-shadow: 0 8px 22px rgba(28, 28, 28, .35); }
+.bajar:hover { background: var(--lima); color: var(--negro); }
+
+/* pantallas estrechas */
+@media (max-width: 500px) {
+  header { padding: 18px 20px 10px; }
+  main { padding: 8px 14px 8px 20px; }
+  h1 { font-size: 52px; }
+  h2 { font-size: 20px; }
+  .fila { grid-template-columns: 96px 1fr 64px; gap: 8px; }
+  /* historial: cada pausa en vertical, con su nombre delante */
+  table, tbody, tr, td { display: block; }
+  tr:first-child { display: none; }
+  tr { border-top: 1px solid var(--negro); padding: 8px 0; }
+  td { display: grid; grid-template-columns: 150px 1fr; border: 0; padding: 1px 0; }
+  td::before { font-weight: 800; }
+  td:nth-child(1)::before { content: "Saliste"; }
+  td:nth-child(2)::before { content: "Navegaste"; }
+  td:nth-child(3)::before { content: "Letra alterada"; }
+  td:nth-child(4)::before { content: "Tenías que estar fuera"; }
+  td:nth-child(5)::before { content: "Estuviste"; }
+  td:nth-child(6)::before { content: "Resultado"; }
+}
+/* ventanas bajas: el número no se come la tarjeta */
+@media (max-height: 560px) {
+  header { padding-top: 14px; padding-bottom: 8px; }
+  h1 { font-size: 44px; margin-bottom: 10px; }
+}

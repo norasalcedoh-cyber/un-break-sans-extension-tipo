@@ -41,7 +41,15 @@ body *:not(svg):not(svg *):not([class*="material-icons"]):not([class*="material-
 #ub-panel .ub-tira { display: none; }
 /* minimizado: línea horizontal pegada abajo */
 #ub-panel.ub-mini { bottom: 0; width: auto; padding: 0; border-bottom: 0; border-radius: 18px 18px 0 0; }
-#ub-panel.ub-mini > :not(.ub-tira) { display: none; }
+#ub-panel.ub-mini { display: flex; align-items: center; }
+#ub-panel.ub-mini > :not(.ub-tira):not(.ub-uso) { display: none; }
+#ub-panel .ub-uso { display: none; }
+#ub-panel.ub-mini .ub-uso {
+  display: block; margin: 0 8px 0 0; padding: 7px 11px; cursor: pointer; pointer-events: auto; white-space: nowrap;
+  border: 1px solid #1C1C1C; border-radius: 999px; background: #1C1C1C; color: #D2D2D2;
+  font: 800 10px/1 "UB-Jakarta", system-ui, sans-serif; text-transform: uppercase;
+}
+#ub-panel.ub-mini .ub-uso:hover { background: #ACACAC; color: #1C1C1C; }
 #ub-panel.ub-mini .ub-tira {
   display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 18px; white-space: nowrap;
   border: 0; background: none; color: #1C1C1C; cursor: pointer; pointer-events: auto;
@@ -66,4 +74,14 @@ body *:not(svg):not(svg *):not([class*="material-icons"]):not([class*="material-
   display: block; width: min(560px, calc(100vw - 32px)); height: min(860px, calc(100vh - 48px)); box-sizing: border-box;
   background: #D2D2D2; border: 1px solid #1C1C1C; border-radius: 24px; overflow: hidden; box-shadow: 0 32px 90px rgba(28, 28, 28, .55);
   color-scheme: light;
+}
+
+/* ---------- pantallas pequeñas ---------- */
+@media (max-width: 600px), (max-height: 560px) {
+  #ub-panel { left: 8px; bottom: 8px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; pointer-events: auto; }
+  #ub-panel.ub-mini { bottom: 0; overflow: visible; pointer-events: none; }
+  #ub-panel.ub-mini .ub-tira { gap: 7px; padding: 8px 4px 8px 10px; }
+  #ub-panel.ub-mini .ub-uso { padding: 6px 9px; margin-right: 6px; }
+  #ub-panel .ub-columna { grid-template-columns: auto 22px; column-gap: 4px; }
+  #ub-card iframe { width: min(560px, calc(100vw - 16px)); height: calc(100vh - 16px); height: calc(100dvh - 16px); border-radius: 18px; }
 }

@@ -220,7 +220,15 @@
     const vista = fueraDe(C) !== null ? "A" : (estado.pausas || []).some(p => p.alSalir) ? "B" : "C";
     const firma = [vista, demo, estado.n, (estado.pausas || []).length, Object.keys(estado.dias || {}).length,
       vista === "A" ? estado.ultimo : Math.floor(Date.now() / 60000)].join();
-    if (firma !== pintado) { pintado = firma; pintar(C, vista); }
+    if (firma !== pintado) {
+      pintado = firma;
+      try { pintar(C, vista); }
+      catch (e) {
+        console.error("UN-BREAK:", e);
+        $("titulo").textContent = "Registro";
+        $("mensaje").textContent = "No se ha podido mostrar tu registro (" + e.message + "). Prueba a recargar la extensión.";
+      }
+    }
     clearTimeout(espera);
     /* una sola comprobación para cuando se cumpla PAUSA_MINIMA sin actividad en las redes */
     if (vista !== "A" && estado.ultimo)
@@ -243,8 +251,43 @@
   if (typeof parent !== "undefined" && typeof window !== "undefined" && parent !== window) {
     document.documentElement.classList.add("tarjeta");
     const cerrar = () => parent.postMessage({ ub: "cerrar" }, "*");
-    $("cerrar").addEventListener("click", cerrar);
+    /* en el modo móvil de Chrome un toque dentro de la tarjeta no siempre llega como clic */
+    const pulsar = (boton, accion) => {
+      boton.addEventListener("click", accion);
+      let toque = null;
+      boton.addEventListener("touchstart", e => (toque = e.changedTouches[0]), { passive: true });
+      boton.addEventListener("touchend", e => {
+        const t = e.changedTouches[0];
+        if (!toque || Math.hypot(t.clientX - toque.clientX, t.clientY - toque.clientY) > 12) return;
+        e.preventDefault();   // así no se repite como clic
+        accion();
+      });
+    };
+    pulsar($("cerrar"), cerrar);
     addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+
+    /* Desplazar la tarjeta sin depender de la rueda. En el modo móvil de Chrome el
+       ratón hace de dedo y dentro de la tarjeta no siempre desliza. */
+    const main = document.querySelector("main"), bajar = $("bajar");
+    const alFinal = () => main.scrollTop + main.clientHeight >= main.scrollHeight - 4;
+    const flecha = () => {
+      bajar.hidden = main.scrollHeight <= main.clientHeight + 4;
+      bajar.textContent = alFinal() ? "↑" : "↓";
+      bajar.setAttribute("aria-label", alFinal() ? "Volver arriba" : "Bajar");
+    };
+    pulsar(bajar, () =>
+      main.scrollTo({ top: alFinal() ? 0 : main.scrollTop + main.clientHeight * 0.8, behavior: "smooth" }));
+    main.addEventListener("scroll", flecha);
+    addEventListener("resize", flecha);
+    new MutationObserver(flecha).observe(main, { childList: true, subtree: true });
+    flecha();
+    /* arrastrar con el ratón (con el dedo real ya desliza el navegador) */
+    let inicio = null;
+    main.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button === 0 && !e.target.closest("button")) inicio = { y: e.clientY, top: main.scrollTop };
+    });
+    addEventListener("pointermove", e => { if (inicio && e.buttons & 1) main.scrollTop = inicio.top - (e.clientY - inicio.y); });
+    for (const fin of ["pointerup", "pointercancel"]) addEventListener(fin, () => (inicio = null));
   }
   cargar();
 })();
