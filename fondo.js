@@ -31,8 +31,14 @@ function actualizar(e, m, ahora) {
     e.scroll = niveles.scroll;
     e.elim = niveles.elim;
     e.clics = niveles.frag * A.FRAG_clics;
-    if (niveles.kern > 0) e.activo = activoDe(niveles.kern, A);
-    else if (antes.kern > 0 || queda.kern === 0) e.activo = 0;   // recuperado: vuelven los segundos de espera
+    /* cada red recupera su propio tiempo */
+    const trasPausa = activo => {
+      const k = kernDe(activo, A);
+      if (k * queda.kern > 0) return activoDe(k * queda.kern, A);
+      return k > 0 || queda.kern === 0 ? 0 : activo;   // recuperado: vuelven los segundos de espera
+    };
+    e.activo = trasPausa(e.activo);
+    e.activos = Object.fromEntries(Object.entries(e.activos).map(([web, activo]) => [web, trasPausa(activo)]));
     e.n++;
     e.pausas = [...e.pausas, {
       n: e.n, elim: queda.elim,                      // los usa content.js
@@ -46,13 +52,15 @@ function actualizar(e, m, ahora) {
   /* tiempo visible desde el último aviso (dos pestañas a la vez no cuentan doble) */
   const dt = hueco > A.PAUSA_MINIMA ? 0 : Math.min(hueco, A.PAUSA_MINIMA);
   e.sesion += dt;                                     // navegado desde la última pausa
+  if (m.web) e.activo = e.activos[m.web] || 0;        // el tiempo de esta red, no el de las otras
   if (m.cuenta) e.activo += dt;
+  if (m.web) e.activos = { ...e.activos, [m.web]: e.activo };
   e.clics = Math.min(A.FRAG_clics, Math.max(0, e.clics - (A.FRAG_olvido / 60) * dt) + (m.clics || 0));
 
   /* una pestaña que aún no conoce la última pausa trae niveles viejos: se ignoran */
   if (m.n === e.n) { e.scroll = acotar(m.scroll); e.elim = acotar(m.elim); }
 
-  const peorAhora = Math.max(...Object.values(nivelesDe(e, A)));
+  const peorAhora = Math.max(...Object.values(nivelesAqui(e, A)));
   e.exposicion += peorAhora * dt;   // tiempo con la letra alterada, ponderado por el peor eje
   anotar(e, m, ahora, dt, peorAhora);
   e.ultimo = ahora;
@@ -75,7 +83,7 @@ chrome.runtime.onMessage.addListener((m, _remitente, responder) => {
     A = ajustesDe(ub_config?.demo ?? AJUSTES.DEMO_INICIAL);
     const e = actualizar({ ...ESTADO_INICIAL, ...ub }, m, Date.now());
     await chrome.storage.local.set({ ub: e });
-    responder({ ...e, dias: undefined, niveles: nivelesDe(e, A) });
+    responder({ ...e, dias: undefined, niveles: nivelesAqui(e, A) });
   }).catch(err => console.warn("UN-BREAK:", err));
   return true;   // la respuesta llega después
 });

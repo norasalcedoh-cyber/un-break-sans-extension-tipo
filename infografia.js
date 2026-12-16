@@ -5,7 +5,7 @@
   const EJES = [   // clave interna, eje, nombre, explicación
     ["scroll", "SCRL", "Scroll", "Sube al pasar más de 3 publicaciones de golpe."],
     ["frag", "FRAG", "Fragmentación", "Cada clic suma."],
-    ["kern", "KERN", "Kerning", "Sube cuanto más tiempo pasas en las redes."],
+    ["kern", "KERN", "Kerning", "Sube cuanto más tiempo pasas en cada red."],
     ["elim", "ELIM", "Eliminar", "Borra la publicación en la que te quedas sin moverte."]
   ];
   const WEBS = { "instagram.com": "Instagram", "facebook.com": "Facebook", "x.com": "X", "tiktok.com": "TikTok", "youtube.com": "YouTube" };

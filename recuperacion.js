@@ -30,7 +30,7 @@ function recuperar(niveles, segundos, exposicion, C) {
 }
 
 /* ---------- estado guardado: lo usan fondo.js y la infografía ---------- */
-const ESTADO_INICIAL = { activo: 0, clics: 0, scroll: 0, elim: 0, exposicion: 0, ultimo: 0, n: 0, pausas: [], dias: {}, sesion: 0 };
+const ESTADO_INICIAL = { activo: 0, clics: 0, scroll: 0, elim: 0, exposicion: 0, ultimo: 0, n: 0, pausas: [], dias: {}, sesion: 0, activos: {} };
 const acotar = x => Math.min(1, Math.max(0, x));
 
 /* nivel de KERN (0-1) según los segundos acumulados, y al revés */
@@ -40,8 +40,12 @@ function kernDe(activo, C) {
 }
 const activoDe = (kern, C) => C.KERN_espera + C.KERN_duracion * (0.5 - Math.sin(Math.asin(1 - 2 * kern) / 3));
 
-/* los cuatro niveles (0-1) de un estado guardado */
-const nivelesDe = (e, C) => ({ scroll: e.scroll, frag: acotar(e.clics / C.FRAG_clics), kern: kernDe(e.activo, C), elim: e.elim });
+/* El tiempo (KERN) va aparte en cada red: e.activos guarda el de cada una y e.activo es el de la
+   que se está usando. Para la pausa y el registro cuenta la red con más tiempo. */
+const nivelesDe = (e, C) => ({ scroll: e.scroll, frag: acotar(e.clics / C.FRAG_clics),
+  kern: kernDe(Math.max(e.activo, ...Object.values(e.activos || {})), C), elim: e.elim });
+/* lo mismo, pero con el tiempo solo de la red actual: lo que se ve en la letra */
+const nivelesAqui = (e, C) => ({ ...nivelesDe(e, C), kern: kernDe(e.activo, C) });
 
 /* clave del día, en hora local */
 function diaDe(ms) {

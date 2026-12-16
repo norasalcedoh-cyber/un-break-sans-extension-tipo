@@ -335,7 +335,7 @@
       if (v !== escrito[k]) html.style.setProperty("--ub-" + k.toLowerCase(), (escrito[k] = v));
     }
     if (verPanel) {
-      pintarFila("KERN", nivel.KERN, `${activo.toFixed(0)} s en la web`);
+      pintarFila("KERN", nivel.KERN, `${activo.toFixed(0)} s en esta red`);
       pintarFila("FRAG", nivel.FRAG, `${Math.floor(Math.min(clics, A.FRAG_clics))} de ${A.FRAG_clics} clics`);
       pintarFila("SCRL", nivel.SCRL, `${velocidad.toFixed(0)} px/s · ${pasadas.toFixed(1)} publicaciones`);
       pintarFila("ELIM", elim, `${quieto.toFixed(0)} s sin moverse`);
